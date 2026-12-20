@@ -95,10 +95,18 @@ class Layer:
     def __call__(self,x):
         #each neuron in the layer will compute its output based on the input x
         out = [n(x) for n in self.neurons]
-        return out
+        return out[0] if len(out)==1 else out #if the layer has only one neuron,return its list's element.
+class MLP:
+    def __init__(self,nin,nouts):
+        sz=[nin]+nouts
+        self.layers = [Layer(sz[i],sz[i+1]) for i in range(len(nouts))]
+    def __call__(self,x):
+        for layer in self.layers:
+            x = layer(x)  #This will overwrite x with the output of the current layer, which will be the input for the next layer
+    
+        return x
 
-
-x = [2.0,3.0]
+x = [2.0,3.0,-1.0]
 #每一个神经元都通过输入x计算出一个输出，最终输出是一个列表，包含每个神经元的输出
-n=Layer(len(x),3)
+n=MLP(len(x),[4,4,1])
 print(n(x))
